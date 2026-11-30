@@ -152,6 +152,27 @@ img {
     object-fit: cover;
 }
 
+.btndelete {
+    margin: 0.75rem 0;
+    padding: 0.45rem 1.2rem;
+    background-color: var(--accent);
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.2s ease, transform 0.1s ease;
+}
+
+.btndelete:hover {
+    opacity: 0.85;
+}
+
+.btndelete:active {
+    transform: scale(0.97);
+}
+
 /* ---------- Mobile ---------- */
 @media (max-width: 600px) {
     body {
