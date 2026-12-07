@@ -1,42 +1,112 @@
 from flask import Flask, render_template, request, redirect, url_for, session, flash
-
 import mysql.connector
-
 from werkzeug.security import generate_password_hash, check_password_hash
-
 from functools import wraps
 
 app = Flask(__name__)
 
+""" 
+---------------------- 
+My SQL CONFIGURATION 
+---------------------- 
 """
-----------------------
-LOADING PAGE
-----------------------
+app.secret_key = "dev_secret_key"
+db_config = {
+    'host': '127.0.0.1',
+    'user': 'flaskuser',
+    'password': 'password123',
+    'database': 'flask_auth'
+}
+
+def get_db_connection():
+    return mysql.connector.connect(**db_config)
+
+""" 
+---------------------- 
+LOADING PAGE 
+---------------------- 
 """
 @app.route('/')
 def home():
     return redirect(url_for('login'))
+
+""" 
+---------------------- 
+LOGIN route 
+---------------------- 
 """
-----------------------
-LOGIN PAGE
-----------------------
-"""
-@app.route('/login')
+@app.route('/login', methods=['GET', 'POST'])
 def login():
+    if request.method == 'POST':
+        email = request.form['email']
+        password = request.form['password']
+        conn = get_db_connection()
+        cursor = conn.cursor(dictionary=True)
+        cursor.execute("SELECT * FROM users WHERE email = %s", (email,))
+        user = cursor.fetchone()
+        cursor.close()
+        conn.close()
+        
+        if user and check_password_hash(user['password'], password):
+            session['username'] = user['username']
+            return redirect(url_for('dashboard'))
+        else:
+            flash("invalid email or password")
+            
     return render_template("login.html")
 
+""" 
+---------------------
+ DAShBOARD ROUTE
+---------------------- 
 """
-----------------------
-SIGNUP ROUTE
-----------------------
+@app.route('/dashboard')
+def dashboard():
+    if 'username' in session:
+        return render_template('dashboard.html', username=session['username'])
+    return redirect(url_for('login'))
+
+""" 
+---------------------- 
+LOGOUT ROUTE 
+---------------------- 
 """
-@app.route('/signup')
+@app.route('/logout')
+def logout():
+    session.clear()
+    return redirect(url_for('login'))
+
+""" 
+---------------------- 
+SIGNUP ROUTE 
+----------------------
+ """
+@app.route('/signup', methods=['GET', 'POST'])
 def signup():
+    if request.method == 'POST':
+        username = request.form['username']
+        email = request.form['email']
+        hashed_pw = generate_password_hash(request.form['password'])
+        
+        conn = get_db_connection()
+        cursor = conn.cursor()
+        cursor.execute(
+            "INSERT INTO users (username, email, password) VALUES (%s, %s, %s)",
+            (username, email, hashed_pw)
+        )
+        conn.commit()
+        cursor.close()
+        conn.close()
+        
+        flash("Account created! Please log in.")
+        return redirect(url_for('login'))
+        
     return render_template('signup.html')
-"""
+
+""" 
+---------------------- 
+RUN APP 
 ----------------------
-RUN APP
-----------------------
-"""
+ """
 if __name__ == "__main__":
     app.run(debug=True)

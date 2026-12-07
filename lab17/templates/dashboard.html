@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1 class="title">Welcome, {{username}}</h1>
+
+<main classs="main_container">
+    <p> This is a testing account</p>
+</main>
+<a href="{{url_for('logout')}}">Logout</a>
+
+{% endblock %}

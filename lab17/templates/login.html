@@ -20,4 +20,13 @@
         <a href="{{ url_for('signup') }}">Sign-up</a>
     </p>
 </div>
+
+{% with messages = get_flashed_messages() %}
+    {% if messages %}
+        {% for msg in messages %}
+            <p class="flash_msg">{{msg}}</p>
+        {% endfor %}
+    {% endif %}
+{% endwith %}
+
 {% endblock %}

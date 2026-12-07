@@ -23,4 +23,14 @@
         <a href="{{ url_for('login') }}">Login</a>
     </p>
 </div>
+
+<! -- flask messages -->
+
+{% with messages = get_flashed_messages() %}
+    {% if messages %}
+       {% for message in messages %}
+              <p class="flash_msg">{{ message }}</p>
+              {% endfor %}
+              {% endif %}
+{% endwith %}
 {% endblock %}
